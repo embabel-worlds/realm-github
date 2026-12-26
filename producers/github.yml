@@ -50,10 +50,17 @@
   keyJoin: " "
   cost: { bucket: github-search, rate: 30/min }   # shares GitHub's one Search API budget with all search ops
   batchSafe: false             # globally-ranked, capped search → engine fetches one author per call
+  # `total_count` counts every match; the walk below stops at the 1,000 results the Search API serves.
+  aggregates:
+    - { measure: count, records: "$", valueField: total_count }
   pushdown:
     - property: html_url
       qualifier: "repo:{value}"
-      valuePattern: '(?:github\.com/|repos/)?([\w.-]+/[\w.-]+?)(?:/|$)'
+      # The whole value must name a repository: one issue's URL names less, and must not be counted as all of it.
+      valuePattern: '^(?:https?://)?/?(?:github\.com/|repos/)?([\w.-]+/[\w.-]+?)(?:/|/issues/?|/pull/?)?$'
+    # `state:` / `is:` say exactly what these properties hold, so an open-issue count is the search's own total.
+    - { property: state, op: EQUALS, qualifier: "state:{value}", valuePattern: '^(open|closed)$' }
+    - { property: status, op: EQUALS, qualifier: "state:{value}", valuePattern: '^(open|closed)$' }
   paging: { style: page, size: 100, maxPages: 10 }
   project:                           # lifts for the Issue contract (see the header): nested fields as scalars
     authorLogin: user.login
@@ -99,10 +106,17 @@
   keyJoin: " "
   cost: { bucket: github-search, rate: 30/min }   # shares GitHub's one Search API budget with all search ops
   batchSafe: false             # globally-ranked, capped search → engine fetches one author per call
+  # `total_count` counts every match; the walk below stops at the 1,000 results the Search API serves.
+  aggregates:
+    - { measure: count, records: "$", valueField: total_count }
   pushdown:
     - property: html_url
       qualifier: "repo:{value}"
-      valuePattern: '(?:github\.com/|repos/)?([\w.-]+/[\w.-]+?)(?:/|$)'
+      # The whole value must name a repository: one issue's URL names less, and must not be counted as all of it.
+      valuePattern: '^(?:https?://)?/?(?:github\.com/|repos/)?([\w.-]+/[\w.-]+?)(?:/|/issues/?|/pull/?)?$'
+    # `state:` / `is:` say exactly what these properties hold, so an open-issue count is the search's own total.
+    - { property: state, op: EQUALS, qualifier: "state:{value}", valuePattern: '^(open|closed)$' }
+    - { property: status, op: EQUALS, qualifier: "state:{value}", valuePattern: '^(open|closed)$' }
   paging: { style: page, size: 100, maxPages: 10 }
   project:                           # lifts for the Issue contract (see the header): nested fields as scalars
     authorLogin: user.login
@@ -177,10 +191,15 @@
     # since X" walked the newest 1,000 and was reported PARTIAL for a window the source could narrow.
     # One query must not bound BOTH updatedAt and openedAt: two values would compete for one `since`.
     - { property: openedAt, op: GREATER_THAN_OR_EQUAL, argPath: since, clause: "{value}", valuePattern: '(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)' }
-  # 40 pages, not the 10 the other doors take: this is the door the time-boxed views read, and a
+    # The list reports no total, so a count reads it: these keep that read to the issues the question is about.
+    - { property: state, op: EQUALS, argPath: state, clause: "{value}", valuePattern: '^(open|closed)$' }
+    - { property: status, op: EQUALS, argPath: state, clause: "{value}", valuePattern: '^(open|closed)$' }
+    - { property: authorLogin, op: EQUALS, argPath: creator, clause: "{value}", valuePattern: '^([A-Za-z0-9-]+)$' }
+    - { property: assigneeLogins, op: HAS_MEMBER, argPath: assignee, clause: "{value}", valuePattern: '^([A-Za-z0-9-]+)$' }
+  # 100 pages, not the 10 the other doors take: this is the door the time-boxed views read, and a
   # quarter or a year of an active repository is more than 1,000 records (a busy private repository
   # touched several thousand in the ten months to November 2026). The read stays bounded; `since` keeps it short.
-  paging: { style: page, size: 100, maxPages: 40 }
+  paging: { style: page, size: 100, maxPages: 100 }
   compute:                           # the Issue contract; `r` is the record plus what project lifted
     key: "'github.com/' + toLower(split(r.html_url, '/')[3] + '/' + split(r.html_url, '/')[4]) + '#' + toString(r.number)"
     repositoryKey: "'github.com/' + toLower(split(r.html_url, '/')[3] + '/' + split(r.html_url, '/')[4])"
@@ -234,7 +253,8 @@
   # are both GitHub's `closed`, so the valuePattern keeps them in the graph, which applies them exactly.
   pushdown:
     - { property: status, op: EQUALS, argPath: state, clause: "{value}", valuePattern: '^(open)$' }
-  paging: { style: page, size: 100, maxPages: 10 }
+    - { property: state, op: EQUALS, argPath: state, clause: "{value}", valuePattern: '^(open|closed)$' }
+  paging: { style: page, size: 100, maxPages: 100 }
   compute:                           # the ChangeRequest contract; `r` is the record plus what project lifted
     key: "'github.com/' + toLower(split(r.html_url, '/')[3] + '/' + split(r.html_url, '/')[4]) + '#' + toString(r.number)"
     repositoryKey: "'github.com/' + toLower(split(r.html_url, '/')[3] + '/' + split(r.html_url, '/')[4])"
@@ -268,10 +288,18 @@
   keyJoin: " "
   cost: { bucket: github-search, rate: 30/min }   # shares GitHub's one Search API budget with all search ops
   batchSafe: false             # globally-ranked, capped search → engine fetches one author per call
+  # `total_count` counts every match; the walk below stops at the 1,000 results the Search API serves.
+  aggregates:
+    - { measure: count, records: "$", valueField: total_count }
   pushdown:
     - property: html_url
       qualifier: "repo:{value}"
-      valuePattern: '(?:github\.com/|repos/)?([\w.-]+/[\w.-]+?)(?:/|$)'
+      # The whole value must name a repository: one issue's URL names less, and must not be counted as all of it.
+      valuePattern: '^(?:https?://)?/?(?:github\.com/|repos/)?([\w.-]+/[\w.-]+?)(?:/|/issues/?|/pull/?)?$'
+    # `state:` / `is:` say exactly what these properties hold, so an open-issue count is the search's own total.
+    - { property: state, op: EQUALS, qualifier: "state:{value}", valuePattern: '^(open|closed)$' }
+    - { property: status, op: EQUALS, qualifier: "state:{value}", valuePattern: '^(open)$' }
+    # merged / closed-unmerged are NOT sent: live, the search's is:merged total differed from the repository's own count.
   paging: { style: page, size: 100, maxPages: 10 }
   project:                           # lifts for the ChangeRequest contract (see the header)
     authorLogin: user.login
@@ -311,10 +339,18 @@
   keyJoin: " "
   cost: { bucket: github-search, rate: 30/min }   # shares GitHub's one Search API budget with all search ops
   batchSafe: false             # globally-ranked, capped search → engine fetches one author per call
+  # `total_count` counts every match; the walk below stops at the 1,000 results the Search API serves.
+  aggregates:
+    - { measure: count, records: "$", valueField: total_count }
   pushdown:
     - property: html_url
       qualifier: "repo:{value}"
-      valuePattern: '(?:github\.com/|repos/)?([\w.-]+/[\w.-]+?)(?:/|$)'
+      # The whole value must name a repository: one issue's URL names less, and must not be counted as all of it.
+      valuePattern: '^(?:https?://)?/?(?:github\.com/|repos/)?([\w.-]+/[\w.-]+?)(?:/|/issues/?|/pull/?)?$'
+    # `state:` / `is:` say exactly what these properties hold, so an open-issue count is the search's own total.
+    - { property: state, op: EQUALS, qualifier: "state:{value}", valuePattern: '^(open|closed)$' }
+    - { property: status, op: EQUALS, qualifier: "state:{value}", valuePattern: '^(open)$' }
+    # merged / closed-unmerged are NOT sent: live, the search's is:merged total differed from the repository's own count.
   paging: { style: page, size: 100, maxPages: 10 }
   project:                           # lifts for the ChangeRequest contract (see the header)
     authorLogin: user.login

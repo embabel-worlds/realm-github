@@ -187,6 +187,7 @@
       keyField: full_name          # owner/repo, split into the op's owner/repo path params
       recordKeyField: full_name    # echoed by issuesByRepo (list-for-repo records omit the repo)
       producer: issuesByRepo
+      maxFanoutTotal: 10000
       description: "ALL issues AND pull requests in the pinned repo (any author): GitHub lists pull requests among a repository's issues, so i.isChangeRequest = true is a pull request and false a plain issue; filter it, or a count of 'issues' is issues plus PRs. This is THE door for any WINDOW ('opened since', 'merged last week'): it pushes updatedAt >= since to GitHub and is exact, where HAS_PULL_REQUEST reads the newest thousand and reports PARTIAL on a busy repository. The vocabulary's names are the ones to filter on: openedAt, closedAt, mergedAt, status (open/closed, and open/merged/closed for a PR), authorKind (human, bot, agent, assisted); write a date bound as a full ISO timestamp ('2026-09-30T00:00:00Z'). The realm holds no star, fork or watcher counts. Each issue carries the scalar i.authorLogin — for 'most-frequent / top RAISERS in this repo' GROUP BY i.authorLogin from THIS join; do NOT also join via the RAISED/author path (converging two fetchers on one issue returns 0). Note: these authors are external logins, not your contacts — do NOT map them to Person/Organization."
   properties:
     id:
@@ -283,6 +284,7 @@
       keyField: full_name
       recordKeyField: full_name        # echoed by pullsByRepo (pulls/list records omit the repo)
       producer: pullsByRepo
+      maxFanoutTotal: 10000
       description: "ALL PRs in the pinned repo (any author). Each PR carries the scalar pr.authorLogin (an external GitHub login, NOT necessarily one of your contacts). For 'most PRs opened / top openers' GROUP BY pr.authorLogin. For the authors' real NAMES and EMAILS, OPTIONAL-bridge that login back to a Person: OPTIONAL MATCH (p:Person)-[:HAS_GITHUB]->(g:GitHubIdentity {login: pr.authorLogin}), then OPTIONAL MATCH (p)-[:HAS_EMAIL]->(e:EmailAddress) — OPTIONAL so external authors with no matching contact still surface by login (name/email null). There is NO pr.authorEmail — never read one. Do NOT also join the OPENED/author fetch path (converging two fetchers on one PR returns 0)."
   properties:
     id:
