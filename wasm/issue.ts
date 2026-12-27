@@ -1,4 +1,4 @@
-import { Entity } from "@embabel/runtime-types";
+import { Entity } from "@embabel/realm-types";
 
 // ─── Data shapes ────────────────────────────────────────────────────────────
 // Plain records the verbs return. The GitHub write ops echo the updated issue /
@@ -63,7 +63,7 @@ interface GitHubGateway {
   };
 }
 
-const DAY_MS = 86_400_000;
+export const DAY_MS = 86_400_000;
 
 // ─── The type ───────────────────────────────────────────────────────────────
 
@@ -90,13 +90,13 @@ const DAY_MS = 86_400_000;
 export class GitHubIssue extends Entity {
   // `id` (the identity key) is inherited from Entity.
   /** Issue number within its repo — the write ops' `issue_number`. */
-  number!: number;
-  title?: string;
-  html_url?: string;
-  state?: string;
-  created_at?: string;
-  updated_at?: string;
-  comments?: number;
+  declare number: number;
+  declare title?: string;
+  declare html_url?: string;
+  declare state?: string;
+  declare created_at?: string;
+  declare updated_at?: string;
+  declare comments?: number;
 
   private get api(): GitHubGateway {
     return this.gateway as unknown as GitHubGateway;

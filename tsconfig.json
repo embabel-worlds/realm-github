@@ -7,15 +7,23 @@
       "ES2022"
     ],
     "strict": true,
+    "noEmit": true,
     "skipLibCheck": true,
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
+    // The host strips types and compiles nothing, so an enum, a namespace or a parameter
+    // property is an error here too. It also wants the .ts in an import of another file.
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true,
     "types": [
       "vitest/globals"
-    ]
+    ],
+    "paths": {
+      "@embabel/realm-types": ["./tests/realm-types.ts"]
+    }
   },
   "include": [
-    "src/**/*.ts",
+    "wasm/**/*.ts",
     "tests/**/*.ts"
   ]
 }

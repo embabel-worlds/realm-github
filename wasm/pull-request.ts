@@ -1,4 +1,5 @@
-import { Entity } from "@embabel/runtime-types";
+import { Entity } from "@embabel/realm-types";
+import { DAY_MS } from "./issue.ts";
 
 // ─── Data shapes ────────────────────────────────────────────────────────────
 
@@ -85,8 +86,6 @@ interface GitHubGateway {
   };
 }
 
-const DAY_MS = 86_400_000;
-
 // ─── The type ───────────────────────────────────────────────────────────────
 
 /**
@@ -113,14 +112,14 @@ const DAY_MS = 86_400_000;
 export class GitHubPullRequest extends Entity {
   // `id` (the identity key) is inherited from Entity.
   /** PR number within its repo — the ops' `pull_number` / `issue_number`. */
-  number!: number;
-  title?: string;
-  html_url?: string;
-  state?: string;
-  draft?: boolean;
-  created_at?: string;
-  updated_at?: string;
-  comments?: number;
+  declare number: number;
+  declare title?: string;
+  declare html_url?: string;
+  declare state?: string;
+  declare draft?: boolean;
+  declare created_at?: string;
+  declare updated_at?: string;
+  declare comments?: number;
 
   private get api(): GitHubGateway {
     return this.gateway as unknown as GitHubGateway;
