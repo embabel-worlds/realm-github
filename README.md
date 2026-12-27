@@ -250,6 +250,29 @@ caller that knows what it is asking about names the scope: `focuses/github.yml` 
 `kg_ask(question, scope: 'github')` and `/focus github` see this realm's schema and views and
 nothing else ("which pull requests in owner/repo are open" answers correctly that way today).
 
+## Methods on issues and pull requests
+
+`GitHubIssue` and `GitHubPullRequest` are declared in `types/github.yml`; their methods are TypeScript, in
+`wasm/issue.ts` and `wasm/pull-request.ts`. Some compute over the object's own fields (`isStale`, `needsTriage`,
+`isReadyForReview`), some write to GitHub (`close`, `comment`, `merge`). The writes are refused by the host today,
+because they call operation names it does not have; [#10](https://github.com/embabel-worlds/realm-github/pull/10)
+corrects them.
+
+There is no build to run: the host builds `wasm/handlers.ts` to WebAssembly when the realm is installed. Besides
+files under `wasm/`, the source imports only `@embabel/realm-types`, which the host provides and
+`tests/realm-types.ts` stands in for in the tests. The host joins the files into one, so no two may declare a class,
+function or constant of the same name.
+
+`dist/manifest.json` is written by hand and committed. It lists each method with the description and the JSON Schemas
+a caller sees. To add a method, add it to its class, list it in the manifest and add a test in `tests/`;
+`tests/manifest.test.ts` fails when the manifest and the classes name different methods.
+
+```sh
+npm install          # typescript and vitest, for the tests only
+npm test             # the methods, against a mocked gateway
+npm run typecheck
+```
+
 ## Namespace
 
 Methods land under `gateway.gh`. E.g.:
