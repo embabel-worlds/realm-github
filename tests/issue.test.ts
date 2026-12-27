@@ -43,6 +43,19 @@ describe("GitHubIssue pure verbs", () => {
     expect(issue({ created_at: daysAgo(2), comments: 0 }).needsTriage(7, NOW)).toBe(false);
   });
 
+  it("isStale / needsTriage use 30 and 7 days when the call names none", () => {
+    const at = (days: number) => new Date(Date.now() - days * 86_400_000 - 3_600_000).toISOString();
+    expect(issue({ updated_at: at(31) }).isStale()).toBe(true);
+    expect(issue({ updated_at: at(30) }).isStale()).toBe(false);
+    expect(issue({ created_at: at(8) }).needsTriage()).toBe(true);
+    expect(issue({ created_at: at(7) }).needsTriage()).toBe(false);
+  });
+
+  it("counts a missing timestamp as zero days old", () => {
+    expect(issue({}).ageDays(NOW)).toBe(0);
+    expect(issue({}).daysSinceUpdate(NOW)).toBe(0);
+  });
+
   it("repoRef / ref parse owner+repo from html_url", () => {
     const i = issue({});
     expect(i.repoRef()).toEqual({ owner: "octocat", repo: "hello-world" });

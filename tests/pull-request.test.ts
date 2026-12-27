@@ -40,6 +40,21 @@ describe("GitHubPullRequest pure verbs", () => {
     expect(pr({ updated_at: daysAgo(3) }).isStale(14, NOW)).toBe(false);
   });
 
+  it("isStale uses 14 days when the call names none", () => {
+    const at = (days: number) => new Date(Date.now() - days * 86_400_000 - 3_600_000).toISOString();
+    expect(pr({ updated_at: at(15) }).isStale()).toBe(true);
+    expect(pr({ updated_at: at(14) }).isStale()).toBe(false);
+  });
+
+  it("counts a missing timestamp as zero days old", () => {
+    expect(pr({}).ageDays(NOW)).toBe(0);
+    expect(pr({}).daysSinceUpdate(NOW)).toBe(0);
+  });
+
+  it("repoRef also takes an /issues/ html_url", () => {
+    expect(pr({ html_url: "https://github.com/octocat/hello-world/issues/7" }).repoRef()).toEqual({ owner: "octocat", repo: "hello-world" });
+  });
+
   it("repoRef / ref parse owner+repo from a /pull/ html_url", () => {
     expect(pr({}).repoRef()).toEqual({ owner: "octocat", repo: "hello-world" });
     expect(pr({}).ref()).toBe("octocat/hello-world#7");
