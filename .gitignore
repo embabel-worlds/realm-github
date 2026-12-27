@@ -1,5 +1,6 @@
 node_modules/
-dist/
+# Built from wasm/handlers.ts when the realm is installed.
+dist/handlers.wasm*
 .idea/
 
 # apis/api.github.com.json is TRACKED: a 435KB trimmed vendor (pinned operation-ids

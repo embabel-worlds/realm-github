@@ -9,9 +9,8 @@
  * html_url, issue_number from number). A fixed `now` keeps age math deterministic.
  */
 import { describe, it, expect, vi } from "vitest";
-import { entityForTest, mockGateway } from "@embabel/runtime-types";
-import type { GenericGatewayContext } from "@embabel/runtime-types";
-import { GitHubIssue } from "../src/api/issue";
+import { entityForTest } from "./realm-types";
+import { GitHubIssue } from "../wasm/issue";
 
 const NOW = Date.parse("2026-06-22T00:00:00Z");
 const daysAgo = (n: number) => new Date(NOW - n * 86_400_000).toISOString();
@@ -21,7 +20,7 @@ function issue(fields: Partial<GitHubIssue>, gh: Record<string, (args: any) => a
   return entityForTest(
     GitHubIssue,
     { html_url: "https://github.com/octocat/hello-world/issues/42", number: 42, state: "open", ...fields },
-    mockGateway<GenericGatewayContext>({ gh }),
+    { gh },
   );
 }
 

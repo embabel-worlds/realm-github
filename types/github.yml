@@ -200,7 +200,7 @@
     owner: "Repository owner as GitHub spells it, from html_url. With repo and number, the key a per-issue fetch (comments) is made under."
     repo: "Repository name as GitHub spells it, from html_url."
     mergedAt: "When this issue, being a pull request, was merged; null otherwise. Lifted so a PR reached through the issue door (which GitHub narrows by updatedAt) still says whether it merged."
-    # Scalar search-item fields the verb class (src/api/issue.ts) reads. They
+    # Scalar search-item fields the verb class (wasm/issue.ts) reads. They
     # persist automatically — the materializer stores every scalar in the record;
     # declaring them here just makes them visible in the schema. (Nested fields
     # like `labels`/`assignees`/`user` are object/array-of-object and are NOT
@@ -255,7 +255,7 @@
 # GitHubIssue. Batched by the `pullsByAuthor` / `pullsByAssignee` producers
 # (one `is:pr` search, `author:`/`assignee:` OR-qualifiers), linked by id-match
 # on the login. A PR IS an issue for state/comments/labels/assignees, so its
-# verbs (src/api/pull-request.ts) reuse the issues/* ops for those and add
+# verbs (wasm/pull-request.ts) reuse the issues/* ops for those and add
 # pulls/* for merge + review requests.
 #
 #   MATCH (me:AssistantUser)-[:EMAILED]->(p:Person)-[:HAS_GITHUB]->(g:GitHubIdentity)-[:OPENED]->(pr:GitHubPullRequest)

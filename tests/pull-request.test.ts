@@ -6,9 +6,8 @@
  * (owner/repo parsed from a `/pull/` html_url, pull_number from number).
  */
 import { describe, it, expect, vi } from "vitest";
-import { entityForTest, mockGateway } from "@embabel/runtime-types";
-import type { GenericGatewayContext } from "@embabel/runtime-types";
-import { GitHubPullRequest } from "../src/api/pull-request";
+import { entityForTest } from "./realm-types";
+import { GitHubPullRequest } from "../wasm/pull-request";
 
 const NOW = Date.parse("2026-06-22T00:00:00Z");
 const daysAgo = (n: number) => new Date(NOW - n * 86_400_000).toISOString();
@@ -18,7 +17,7 @@ function pr(fields: Partial<GitHubPullRequest>, gh: Record<string, (args: any) =
   return entityForTest(
     GitHubPullRequest,
     { html_url: "https://github.com/octocat/hello-world/pull/7", number: 7, state: "open", ...fields },
-    mockGateway<GenericGatewayContext>({ gh }),
+    { gh },
   );
 }
 
