@@ -60,7 +60,7 @@ interface GitHubGateway {
       body: {
         merge_method?: "merge" | "squash" | "rebase";
         commit_title?: string;
-        commit_message?: string;
+        commit_message?: string; sha?: string;
       };
     }): Promise<GitHubMergeResult>;
     "pulls/request-reviewers"(args: {

@@ -132,7 +132,7 @@ async function everyVerbCall(): Promise<Call[]> {
   await issue.assign(["octocat"]);
   const pr = entityForTest(GitHubPullRequest, { html_url: "https://github.com/octocat/hello-world/pull/7", number: 7 }, gateway);
   await pr.merge();
-  await pr.merge({ method: "rebase", title: "t", message: "m" });
+  await pr.merge({ method: "rebase", title: "t", message: "m", sha: "abc123" });
   await pr.requestReviewers(["alice"]);
   await pr.close();
   await pr.reopen();

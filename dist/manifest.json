@@ -468,7 +468,7 @@
     {
       "namespace": "pull_request",
       "name": "merge",
-      "description": "Merge the PR. `method` selects merge/squash/rebase (default squash).",
+      "description": "Merge the PR. `method` selects merge/squash/rebase (default squash). Pass the head commit you looked at as `sha` and GitHub refuses if someone has pushed since.",
       "inputSchema": {
         "type": "object",
         "properties": {
