@@ -7,15 +7,15 @@ import { nameList } from "./lib/arguments.ts";
 /**
  * The PR representation a write op returns (the slice we read back). Both endpoints that
  * return it (issues/update and pulls/request-reviewers) send `draft` on a PR, and neither
- * sends `merged`; `merge()` reports that. `draft` is a plain required boolean because the
- * manifest builder can't describe an optional one: it writes `{"type":"undefined"}` instead.
+ * sends `merged`; `merge()` reports that. `draft` stays optional: GitHub's own schema doesn't
+ * promise it, and a missing one must not make a write that landed look like a failure.
  */
 export interface GitHubPullRequestRecord {
   id?: number;
   number?: number;
   title?: string;
   state?: string;
-  draft: boolean;
+  draft?: boolean;
   html_url?: string;
   updated_at?: string;
 }
@@ -185,8 +185,11 @@ export class GitHubPullRequest extends Entity {
 
   // ── effectful verbs: write back through gateway.gh (the source) ──
 
-  /** Merge the PR. `method` selects merge/squash/rebase (default squash). */
-  async merge(args: { method?: "merge" | "squash" | "rebase"; title?: string; message?: string } = {}): Promise<GitHubMergeResult> {
+  /**
+   * Merge the PR. `method` selects merge/squash/rebase (default squash). Pass the head commit you
+   * looked at as `sha` and GitHub refuses if someone has pushed since.
+   */
+  async merge(args: { method?: "merge" | "squash" | "rebase"; title?: string; sha?: string; message?: string } = {}): Promise<GitHubMergeResult> {
     const { owner, repo } = this.repoRef();
     return this.api.gh["pulls/merge"]({
       owner,
@@ -196,6 +199,7 @@ export class GitHubPullRequest extends Entity {
         merge_method: args.method ?? "squash",
         commit_title: args.title,
         commit_message: args.message,
+        ...(args.sha === undefined ? {} : { sha: args.sha }),
       },
     });
   }

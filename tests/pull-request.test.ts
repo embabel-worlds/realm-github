@@ -81,6 +81,12 @@ describe("GitHubPullRequest effectful verbs", () => {
     expect(r).toMatchObject({ merged: true });
   });
 
+  it("merge passes the head commit the caller looked at", async () => {
+    const pulls_merge = vi.fn().mockResolvedValue({ merged: true });
+    await pr({}, { "pulls/merge": pulls_merge }).merge({ sha: "abc123" });
+    expect(pulls_merge.mock.calls[0]![0].body).toMatchObject({ merge_method: "squash", sha: "abc123" });
+  });
+
   it("merge honours an explicit method + commit message", async () => {
     const pulls_merge = vi.fn().mockResolvedValue({ merged: true });
     await pr({}, { "pulls/merge": pulls_merge }).merge({ method: "rebase", title: "Ship it", message: "details" });

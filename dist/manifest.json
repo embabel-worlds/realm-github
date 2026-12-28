@@ -368,10 +368,7 @@
           "updated_at": {
             "type": "string"
           }
-        },
-        "required": [
-          "draft"
-        ]
+        }
       },
       "onType": "GitHubPullRequest",
       "className": "GitHubPullRequest"
@@ -492,6 +489,9 @@
             ]
           },
           "title": {
+            "type": "string"
+          },
+          "sha": {
             "type": "string"
           },
           "message": {
@@ -617,10 +617,7 @@
           "updated_at": {
             "type": "string"
           }
-        },
-        "required": [
-          "draft"
-        ]
+        }
       },
       "onType": "GitHubPullRequest",
       "className": "GitHubPullRequest"
@@ -685,10 +682,7 @@
           "updated_at": {
             "type": "string"
           }
-        },
-        "required": [
-          "draft"
-        ]
+        }
       },
       "onType": "GitHubPullRequest",
       "className": "GitHubPullRequest"
