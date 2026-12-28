@@ -29,3 +29,11 @@ export function entityForTest<T extends Entity>(type: new () => T, fields: Parti
   Object.defineProperty(entity, "gateway", { value: gateway });
   return entity;
 }
+
+/** The shape of the gateway a test hands a verb: one object of operations per namespace. */
+export type GenericGatewayContext = Record<string, any>;
+
+/** A gateway for a test, typed as the full surface. A method it doesn't have throws when called. */
+export function mockGateway<T = GenericGatewayContext>(impl: object): T {
+  return impl as T;
+}

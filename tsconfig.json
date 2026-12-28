@@ -16,6 +16,7 @@
     "erasableSyntaxOnly": true,
     "allowImportingTsExtensions": true,
     "types": [
+      "node",
       "vitest/globals"
     ],
     "paths": {

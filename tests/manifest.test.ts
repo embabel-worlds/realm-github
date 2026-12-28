@@ -39,4 +39,30 @@ describe("dist/manifest.json", () => {
       expect(onType).toBe(className);
     }
   });
+
+  // The manifest builder writes {"type":"undefined"} for a type it can't describe (an optional
+  // boolean is one), and nothing else notices.
+  it("uses only JSON Schema types", () => {
+    const schemaTypes = new Set(["object", "array", "string", "number", "integer", "boolean", "null"]);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const typesIn = (node: any, at: string): { at: string; type: unknown }[] => {
+      if (Array.isArray(node)) return node.flatMap((item, i) => typesIn(item, `${at}[${i}]`));
+      if (typeof node !== "object" || node === null) return [];
+      const here = "type" in node && typeof node.type !== "object" ? [{ at, type: node.type }] : [];
+      return [...here, ...Object.entries(node).flatMap(([k, v]) => typesIn(v, `${at}.${k}`))];
+    };
+    const bad = (entries as any[]).flatMap((e) => [
+      ...typesIn(e.inputSchema, `${e.namespace}.${e.name}.input`),
+      ...typesIn(e.outputSchema, `${e.namespace}.${e.name}.output`),
+    ]).filter((t) => !schemaTypes.has(t.type as string));
+    expect(bad).toEqual([]);
+  });
+
+  it("advertises one array of names for the verbs that take a list", () => {
+    const listVerbs = ["issue.addLabels", "issue.assign", "pull_request.addLabels", "pull_request.assign", "pull_request.requestReviewers"];
+    for (const verb of listVerbs) {
+      const entry = (entries as any[]).find((e) => `${e.namespace}.${e.name}` === verb);
+      expect(entry?.inputSchema, verb).toEqual({ type: "array", items: { type: "string" } });
+    }
+  });
 });

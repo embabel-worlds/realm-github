@@ -4,7 +4,7 @@
     {
       "namespace": "issue",
       "name": "addLabels",
-      "description": "Add labels (additive; GitHub ignores ones already present).",
+      "description": "Add labels, passed as one array: `addLabels([\"bug\", \"ui\"])` (additive; GitHub ignores ones already present). Refuses an empty list or a blank label.",
       "inputSchema": {
         "type": "array",
         "items": {
@@ -31,7 +31,7 @@
     {
       "namespace": "issue",
       "name": "assign",
-      "description": "Assign GitHub logins (additive; GitHub ignores ones already assigned).",
+      "description": "Assign GitHub logins, passed as one array: `assign([\"octocat\"])` (additive; GitHub ignores ones already assigned). Refuses an empty list or a blank login.",
       "inputSchema": {
         "type": "array",
         "items": {
@@ -290,7 +290,7 @@
     {
       "namespace": "pull_request",
       "name": "addLabels",
-      "description": "Add labels (additive; GitHub ignores ones already present).",
+      "description": "Add labels, passed as one array: `addLabels([\"needs-review\"])` (additive; GitHub ignores ones already present). Refuses an empty list or a blank label.",
       "inputSchema": {
         "type": "array",
         "items": {
@@ -317,7 +317,7 @@
     {
       "namespace": "pull_request",
       "name": "assign",
-      "description": "Assign GitHub logins (additive; distinct from reviewers).",
+      "description": "Assign GitHub logins, passed as one array: `assign([\"octocat\"])` (additive; distinct from reviewers). Refuses an empty list or a blank login.",
       "inputSchema": {
         "type": "array",
         "items": {
@@ -360,9 +360,6 @@
             "type": "string"
           },
           "draft": {
-            "type": "boolean"
-          },
-          "merged": {
             "type": "boolean"
           },
           "html_url": {
@@ -471,7 +468,7 @@
     {
       "namespace": "pull_request",
       "name": "merge",
-      "description": "Merge the PR. `method` selects merge/squash/rebase (default squash).",
+      "description": "Merge the PR. `method` selects merge/squash/rebase (default squash). Pass the head commit you looked at as `sha` and GitHub refuses if someone has pushed since.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -494,6 +491,9 @@
           "title": {
             "type": "string"
           },
+          "sha": {
+            "type": "string"
+          },
           "message": {
             "type": "string"
           }
@@ -511,7 +511,10 @@
           "message": {
             "type": "string"
           }
-        }
+        },
+        "required": [
+          "merged"
+        ]
       },
       "onType": "GitHubPullRequest",
       "className": "GitHubPullRequest"
@@ -608,9 +611,6 @@
           "draft": {
             "type": "boolean"
           },
-          "merged": {
-            "type": "boolean"
-          },
           "html_url": {
             "type": "string"
           },
@@ -651,7 +651,7 @@
     {
       "namespace": "pull_request",
       "name": "requestReviewers",
-      "description": "Request reviews from GitHub logins (additive).",
+      "description": "Request reviews from GitHub logins, passed as one array: `requestReviewers([\"alice\"])` (additive). Refuses an empty list, which GitHub rejects, or a blank login.",
       "inputSchema": {
         "type": "array",
         "items": {
@@ -674,9 +674,6 @@
             "type": "string"
           },
           "draft": {
-            "type": "boolean"
-          },
-          "merged": {
             "type": "boolean"
           },
           "html_url": {
