@@ -6,10 +6,10 @@
  * (owner/repo parsed from a `/pull/` html_url, pull_number from number).
  */
 import { describe, it, expect, vi } from "vitest";
-import { entityForTest, mockGateway } from "@embabel/runtime-types";
-import type { GenericGatewayContext } from "@embabel/runtime-types";
-import { GitHubPullRequest } from "../src/api/pull-request";
-import { InvalidArgument } from "../src/lib/arguments";
+import { entityForTest, mockGateway } from "./realm-types";
+import type { GenericGatewayContext } from "./realm-types";
+import { GitHubPullRequest } from "../wasm/pull-request";
+import { InvalidArgument } from "../wasm/lib/arguments";
 
 const NOW = Date.parse("2026-06-22T00:00:00Z");
 const daysAgo = (n: number) => new Date(NOW - n * 86_400_000).toISOString();
@@ -19,7 +19,7 @@ function pr(fields: Partial<GitHubPullRequest>, gh: Record<string, (args: any) =
   return entityForTest(
     GitHubPullRequest,
     { html_url: "https://github.com/octocat/hello-world/pull/7", number: 7, state: "open", ...fields },
-    mockGateway<GenericGatewayContext>({ gh }),
+    { gh },
   );
 }
 
@@ -40,6 +40,21 @@ describe("GitHubPullRequest pure verbs", () => {
   it("isStale: open and untouched past the window", () => {
     expect(pr({ updated_at: daysAgo(20) }).isStale(14, NOW)).toBe(true);
     expect(pr({ updated_at: daysAgo(3) }).isStale(14, NOW)).toBe(false);
+  });
+
+  it("isStale uses 14 days when the call names none", () => {
+    const at = (days: number) => new Date(Date.now() - days * 86_400_000 - 3_600_000).toISOString();
+    expect(pr({ updated_at: at(15) }).isStale()).toBe(true);
+    expect(pr({ updated_at: at(14) }).isStale()).toBe(false);
+  });
+
+  it("counts a missing timestamp as zero days old", () => {
+    expect(pr({}).ageDays(NOW)).toBe(0);
+    expect(pr({}).daysSinceUpdate(NOW)).toBe(0);
+  });
+
+  it("repoRef also takes an /issues/ html_url", () => {
+    expect(pr({ html_url: "https://github.com/octocat/hello-world/issues/7" }).repoRef()).toEqual({ owner: "octocat", repo: "hello-world" });
   });
 
   it("repoRef / ref parse owner+repo from a /pull/ html_url", () => {

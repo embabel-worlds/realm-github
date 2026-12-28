@@ -11,10 +11,10 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { entityForTest, mockGateway } from "@embabel/runtime-types";
-import type { GenericGatewayContext } from "@embabel/runtime-types";
-import { GitHubIssue } from "../src/api/issue";
-import { GitHubPullRequest } from "../src/api/pull-request";
+import { entityForTest, mockGateway } from "./realm-types";
+import type { GenericGatewayContext } from "./realm-types";
+import { GitHubIssue } from "../wasm/issue";
+import { GitHubPullRequest } from "../wasm/pull-request";
 
 const root = new URL("../", import.meta.url).pathname;
 
@@ -99,9 +99,9 @@ function unsupported(schema: Json, at: string): string[] {
 /** Every `gh["..."]` id the verb sources call. */
 const calledIds = [
   ...new Set(
-    readdirSync(join(root, "src/api"))
+    readdirSync(join(root, "wasm"))
       .filter((name) => name.endsWith(".ts"))
-      .flatMap((name) => [...readFileSync(join(root, "src/api", name), "utf8").matchAll(/gh\["([^"]+)"\]\(/g)].map((m) => m[1])),
+      .flatMap((name) => [...readFileSync(join(root, "wasm", name), "utf8").matchAll(/gh\["([^"]+)"\]\(/g)].map((m) => m[1])),
   ),
 ];
 

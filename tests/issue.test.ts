@@ -9,10 +9,10 @@
  * html_url, issue_number from number). A fixed `now` keeps age math deterministic.
  */
 import { describe, it, expect, vi } from "vitest";
-import { entityForTest, mockGateway } from "@embabel/runtime-types";
-import type { GenericGatewayContext } from "@embabel/runtime-types";
-import { GitHubIssue } from "../src/api/issue";
-import { InvalidArgument } from "../src/lib/arguments";
+import { entityForTest, mockGateway } from "./realm-types";
+import type { GenericGatewayContext } from "./realm-types";
+import { GitHubIssue } from "../wasm/issue";
+import { InvalidArgument } from "../wasm/lib/arguments";
 
 const NOW = Date.parse("2026-06-22T00:00:00Z");
 const daysAgo = (n: number) => new Date(NOW - n * 86_400_000).toISOString();
@@ -22,7 +22,7 @@ function issue(fields: Partial<GitHubIssue>, gh: Record<string, (args: any) => a
   return entityForTest(
     GitHubIssue,
     { html_url: "https://github.com/octocat/hello-world/issues/42", number: 42, state: "open", ...fields },
-    mockGateway<GenericGatewayContext>({ gh }),
+    { gh },
   );
 }
 
@@ -43,6 +43,19 @@ describe("GitHubIssue pure verbs", () => {
     expect(issue({ created_at: daysAgo(10), comments: 0 }).needsTriage(7, NOW)).toBe(true);
     expect(issue({ created_at: daysAgo(10), comments: 3 }).needsTriage(7, NOW)).toBe(false);
     expect(issue({ created_at: daysAgo(2), comments: 0 }).needsTriage(7, NOW)).toBe(false);
+  });
+
+  it("isStale / needsTriage use 30 and 7 days when the call names none", () => {
+    const at = (days: number) => new Date(Date.now() - days * 86_400_000 - 3_600_000).toISOString();
+    expect(issue({ updated_at: at(31) }).isStale()).toBe(true);
+    expect(issue({ updated_at: at(30) }).isStale()).toBe(false);
+    expect(issue({ created_at: at(8) }).needsTriage()).toBe(true);
+    expect(issue({ created_at: at(7) }).needsTriage()).toBe(false);
+  });
+
+  it("counts a missing timestamp as zero days old", () => {
+    expect(issue({}).ageDays(NOW)).toBe(0);
+    expect(issue({}).daysSinceUpdate(NOW)).toBe(0);
   });
 
   it("repoRef / ref parse owner+repo from html_url", () => {

@@ -59,7 +59,7 @@
   # Writes are declared as writes. The host reads a listed operation as a GET with no body and
   # refuses the whole entry when a POST sits among the reads, which is what kept every call of
   # this realm unapprovable; a write id here is checked against the same vendored document and
-  # destination rules, and the verbs in src/api/issue.ts and src/api/pull-request.ts call
+  # destination rules, and the verbs in wasm/issue.ts and wasm/pull-request.ts call
   # these. add-labels / add-assignees are additive (idempotent per label/assignee), the honest
   # fit for `issue.addLabels(...)` / `issue.assign(...)`; close/reopen/comment/addLabels/assign
   # on a pull request reuse the issues/* operations, since a PR IS an issue for state, comments,
